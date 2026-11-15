@@ -1,0 +1,16 @@
+services:
+  miniwiki:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DATABASE_PATH: /data/miniwiki.db
+      ENVIRONMENT: production
+    volumes:
+      - miniwiki_data:/data
+    restart: unless-stopped
+volumes:
+  miniwiki_data:

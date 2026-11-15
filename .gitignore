@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.sqlite3
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+docs/PLAN.md
+docs/description.md
+docs/report/Отчёт_MiniWiki.docx
