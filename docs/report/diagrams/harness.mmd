@@ -1,0 +1,19 @@
+flowchart TB
+    Task["Задача"] --> Rules["Правила проекта<br/>stack, security, workflow,<br/>definition-of-done, context-memory"]
+    Task --> Context["Контекстная память<br/>PROJECT, PROGRESS,<br/>DECISIONS, GOTCHAS"]
+    Rules --> Plan["План и декомпозиция"]
+    Context --> Plan
+    Plan --> HumanGate{"Нужно решение<br/>человека?"}
+    HumanGate -- "да" --> Human["Согласование<br/>с человеком"]
+    Human --> Plan
+    HumanGate -- "нет" --> Changes["Изменения в коде<br/>и документации"]
+    Changes --> Checks["Автоматические проверки<br/>pytest, ruff, validate_skills,<br/>check_no_secrets, check_handoff"]
+    Checks --> Gate{"Definition of Done<br/>выполнен?"}
+    Gate -- "нет" --> Fix["Исправление<br/>и запись в GOTCHAS"]
+    Fix --> Changes
+    Gate -- "да" --> Progress["Обновление PROGRESS.md"]
+    Progress --> Handoff["Session handoff"]
+    Handoff --> Next["Следующая сессия"]
+    Next --> Context
+    Checks --> Review["Ручная проверка<br/>безопасности и UI"]
+    Review --> Gate

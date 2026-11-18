@@ -1,0 +1,29 @@
+flowchart LR
+    Browser["Браузер"] --> App["FastAPI<br/>app/main.py"]
+
+    subgraph AppLayer["Приложение MiniWiki"]
+        UI["HTML-маршруты<br/>app/ui.py"]
+        API["REST API<br/>pages, discovery, auth, users"]
+        Security["Сессия, роли, CSRF<br/>app/security.py"]
+        Renderer["Markdown и nh3<br/>app/markdown_render.py"]
+        Templates["Jinja2-шаблоны<br/>app/templates"]
+        Static["CSS и JS<br/>app/static"]
+    end
+
+    App --> UI
+    App --> API
+    App --> Security
+    UI --> Templates
+    UI --> Static
+    UI --> Security
+    API --> Security
+    Security --> Pages["Страницы<br/>app/pages.py"]
+    Security --> Discovery["Поиск, теги, дерево,<br/>экспорт<br/>app/discovery.py"]
+    Security --> Users["Пользователи<br/>app/users.py"]
+    Security --> Auth["Аутентификация<br/>app/auth.py"]
+    Pages --> Renderer
+    Pages --> DB[("SQLite<br/>users, pages,<br/>tags, page_tags")]
+    Discovery --> DB
+    Users --> DB
+    Auth --> DB
+    API --> Docs["OpenAPI<br/>/api/docs"]

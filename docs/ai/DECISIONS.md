@@ -19,3 +19,11 @@ Keep frontend assets local; do not depend on CDNs or a Node build.
 ## DEC-005 — Jinja2 templates and local vanilla JS UI
 
 Replace inline f-string HTML with Jinja2 templates under `app/templates/` and a small local `app/static/app.js`. The templates provide a neutral layout, sidebar tree, tags, admin user forms, and a Markdown preview fed by a sanitized server endpoint. Vanilla JS handles mobile navigation, destructive-action confirmation, and debounced preview. Alternatives were keeping inline HTML (poor maintainability) or adding HTMX/React (new dependency/build, not justified). All assets remain local, so no CDN or build pipeline is required.
+
+## DEC-006 — Remove unused SQLAlchemy dependency
+
+Remove `sqlalchemy` from `requirements.txt`. The implementation uses the standard-library `sqlite3` module with parameterized SQL, so the ORM dependency was never imported and only increased the installation footprint. This confirms DEC-001 and removes the inconsistency between the declared stack and the actual code.
+
+## DEC-007 — Remove unused pydantic-settings dependency
+
+Remove `pydantic-settings` from `requirements.txt`. The application reads configuration directly from environment variables in `app/main.py` and `app/db.py`; the package was never imported. This keeps the declared stack identical to the installed and used dependencies, following DEC-006.

@@ -14,7 +14,7 @@ GREEN — MVP реализован, UI обновлён, все проверки
 - Добавлены безопасный Markdown-рендер, вход по сессии, поиск, теги, дерево и ZIP-экспорт.
 - Добавлены Dockerfile, Compose, `.env.example`, README, API-документация и пять Project Rules.
 - Инициализирован Git; `docs/PLAN.md` и `docs/description.md` игнорируются.
-- **Спринт 1: Тесты** — 53 теста в 10 файлах: health, CRUD, XSS, RBAC, CSRF, поиск, теги, дерево, экспорт, bootstrap, harness.
+- **Спринт 1: Тесты** — 69 тестов в 11 файлах и `conftest.py`: health, CRUD, XSS, RBAC, CSRF, поиск, теги, дерево, экспорт, bootstrap, harness, UI.
 - **Спринт 2: Скрипты** — `check_no_secrets.py`, `smoke_test.sh`.
 - **Сессия UI**: inline HTML заменён на Jinja2-шаблоны (`base`, `index`, `page_view`, `page_form`, `search`, `tag`, `users`, `login`, `error`).
 - Добавлены нейтральный адаптивный CSS, локальный `app.js`, мобильная навигация и подтверждение опасных действий.
@@ -36,7 +36,7 @@ GREEN — MVP реализован, UI обновлён, все проверки
 - `grep_dangerous.py`: no dangerous patterns found.
 - `check_no_secrets.py`: no secrets detected.
 - `check_handoff.py`: context handoff files present.
-- Docker: not run (requires Docker Desktop/Colima).
+- Docker: not run; Docker CLI is installed, but the container has not been built or started.
 
 ## Next (первые 3 задачи)
 1. Спринт 5: отчёт — текст `docs/report/report.md`, диаграммы Mermaid, `build_report.py`.
@@ -44,7 +44,7 @@ GREEN — MVP реализован, UI обновлён, все проверки
 3. Студент: нормоконтроль, подпись и загрузка отчёта.
 
 ## Блокеры
-- Docker не установлен локально; финальная проверка `docker compose up --build` — студент.
+- Docker CLI установлен, но `docker compose up --build` ещё не выполнялся; проверка и скриншот — за студентом.
 - Скриншоты GigaIDE, нормоконтроль, подпись и загрузка — только студент.
 
 ## Изменённые файлы (текущая сессия)

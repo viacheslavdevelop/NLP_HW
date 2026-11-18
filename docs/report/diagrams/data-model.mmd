@@ -1,0 +1,27 @@
+erDiagram
+    users {
+        INTEGER id PK
+        TEXT username UK
+        TEXT password_hash
+        TEXT role "admin, editor, reader"
+        INTEGER is_active
+    }
+    pages {
+        INTEGER id PK
+        TEXT path UK
+        TEXT title
+        TEXT body_md
+        TEXT search_text
+        TEXT updated_at
+    }
+    tags {
+        INTEGER id PK
+        TEXT slug UK
+        TEXT name
+    }
+    page_tags {
+        INTEGER page_id FK
+        INTEGER tag_id FK
+    }
+    pages ||--o{ page_tags : "имеет"
+    tags ||--o{ page_tags : "назначен"
