@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if page else 'Новая страница' }} — MiniWiki{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ 'Редактирование' if page else 'Новая страница' }}</p>
+    <h1>{{ page.title if page else 'Создать страницу' }}</h1>
+    <p class="muted">{{ 'Измените содержимое и сохраните изменения.' if page else 'Укажите путь, заголовок и содержимое в Markdown.' }}</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ '/pages/' ~ page.path if page else '/' }}">Отмена</a>
+</div>
+
+{% if error %}
+<div class="alert alert-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<form method="post" class="editor-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <div class="form-grid">
+    {% if not page %}
+    <label class="field">
+      <span>Путь</span>
+      <input name="path" value="{{ values.path }}" required placeholder="docs/nlp/intro">
+      <small class="hint">Сегменты через «/», например: docs/nlp/intro</small>
+    </label>
+    {% endif %}
+    <label class="field">
+      <span>Заголовок</span>
+      <input name="title" value="{{ values.title }}" required placeholder="Введение в NLP">
+    </label>
+    <label class="field">
+      <span>Теги</span>
+      <input name="tags" value="{{ values.tags }}" placeholder="public, nlp">
+      <small class="hint">Через запятую. Тег public открывает страницу читателям.</small>
+    </label>
+  </div>
+
+  <div class="editor-grid">
+    <section class="editor-pane">
+      <div class="pane-head">
+        <span>Markdown</span>
+        <span class="muted small">CommonMark</span>
+      </div>
+      <textarea id="body-md" name="body_md" rows="22" data-markdown-editor placeholder="# Заголовок&#10;&#10;Текст страницы…">{{ values.body_md }}</textarea>
+    </section>
+    <section class="preview-pane">
+      <div class="pane-head">
+        <span>Предпросмотр</span>
+        <span class="muted small">очищенный HTML</span>
+      </div>
+      <div class="markdown-body preview-body" data-markdown-preview>
+        <p class="muted">Предпросмотр появится здесь.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-ghost" href="{{ '/pages/' ~ page.path if page else '/' }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

@@ -49,6 +49,7 @@ def test_export_contains_frontmatter(client, admin_token):
     assert "---" in content
     assert "title: Frontmatter Test" in content
     assert "path: fm-test" in content
+    assert "updated_at:" in content
 
 
 def test_export_admin_only(client, editor_token):

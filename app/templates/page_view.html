@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_tags %}
+{% block title %}{{ page.title }} — MiniWiki{% endblock %}
+{% block content %}
+{% if breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Хлебные крошки">
+  {% for crumb in breadcrumbs %}
+  {% if not loop.last %}
+    {% if crumb.exists %}
+    <a href="/pages/{{ crumb.path }}">{{ crumb.name }}</a>
+    {% else %}
+    <span>{{ crumb.name }}</span>
+    {% endif %}
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  {% else %}
+  <span>{{ crumb.name }}</span>
+  {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
+
+<div class="page-head page-head-article">
+  <div>
+    <h1>{{ page.title }}</h1>
+    <p class="page-meta">
+      <span class="mono">{{ page.path }}</span>
+      {% if page.updated_at %}<span class="meta-sep">·</span><span>обновлено {{ page.updated_at }}</span>{% endif %}
+    </p>
+    {% if page.tags %}
+    {{ render_tags(page.tags) }}
+    {% endif %}
+  </div>
+  {% if user.role in ('editor', 'admin') %}
+  <div class="page-actions">
+    <a class="btn" href="/edit/{{ page.path }}">Редактировать</a>
+    <form method="post" action="/delete/{{ page.path }}" class="inline-form" data-confirm="Удалить страницу «{{ page.title }}»?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-danger" type="submit">Удалить</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<article class="markdown-body">
+  {{ page.html|safe }}
+</article>
+{% endblock %}

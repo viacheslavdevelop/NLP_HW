@@ -1,0 +1,92 @@
+{% from "_macros.html" import render_tree, render_tags %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}MiniWiki{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="MiniWiki — на главную">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-name">MiniWiki</span>
+      </a>
+
+      {% if user %}
+      <form class="global-search" action="/search" method="get" role="search">
+        <input type="search" name="q" value="{{ q|default('') }}" placeholder="Поиск по страницам и тексту…" aria-label="Поиск по вики">
+        <button class="btn btn-ghost btn-small" type="submit">Найти</button>
+      </form>
+
+      <button class="menu-toggle" type="button" data-menu-toggle aria-label="Открыть навигацию" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="topbar-actions">
+        <span class="user-chip" title="{{ user.username }} ({{ user.role }})">
+          <span class="avatar" aria-hidden="true">{{ user.username[0]|upper }}</span>
+          <span class="user-meta">
+            <strong>{{ user.username }}</strong>
+            <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>
+          </span>
+        </span>
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-ghost btn-small" type="submit">Выйти</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if user %}
+  <div class="layout">
+    <aside class="sidebar" data-sidebar>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Навигация</div>
+        {% if nav_tree %}
+        <nav class="tree" aria-label="Дерево страниц">
+          {{ render_tree(nav_tree, current_path|default('')) }}
+        </nav>
+        {% else %}
+        <p class="muted small">Пока нет страниц.</p>
+        {% endif %}
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Теги</div>
+        {% if nav_tags %}
+        {{ render_tags(nav_tags) }}
+        {% else %}
+        <p class="muted small">Пока нет тегов.</p>
+        {% endif %}
+      </div>
+
+      <div class="sidebar-section sidebar-footer">
+        {% if user.role in ('editor', 'admin') %}
+        <a class="btn btn-primary btn-block" href="/pages/new">Новая страница</a>
+        {% endif %}
+        {% if user.role == 'admin' %}
+        <a class="btn btn-block" href="/users">Пользователи</a>
+        <a class="btn btn-block" href="/api/export">Экспорт ZIP</a>
+        {% endif %}
+        <a class="btn btn-ghost btn-block" href="/api/docs">Документация API</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <main class="content content-centered">
+    {% block guest_content %}{% endblock %}
+  </main>
+  {% endif %}
+</body>
+</html>

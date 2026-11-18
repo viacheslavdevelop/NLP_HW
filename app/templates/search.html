@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_tags %}
+{% block title %}Поиск — MiniWiki{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Поиск</p>
+    <h1>{% if q %}Результаты по «{{ q }}»{% else %}Поиск{% endif %}</h1>
+    <p class="muted">{% if q %}Найдено: {{ pages|length }}.{% else %}Введите запрос — поиск идёт по заголовкам и тексту.{% endif %}</p>
+  </div>
+</div>
+
+<form class="search-panel" action="/search" method="get" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Например: NLP, привет, docker…" aria-label="Поисковый запрос" autofocus>
+  <button class="btn btn-primary" type="submit">Искать</button>
+</form>
+
+{% if pages %}
+<div class="page-list">
+  {% for page in pages %}
+  <a class="page-row" href="/pages/{{ page.path }}">
+    <div class="page-row-main">
+      <div class="page-row-title">{{ page.title }}</div>
+      <div class="page-row-path">{{ page.path }}</div>
+    </div>
+    {% if page.tags %}
+    {{ render_tags(page.tags, link=false) }}
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% elif q %}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">⌕</div>
+  <h2>Ничего не найдено</h2>
+  <p class="muted">Попробуйте другой запрос или проверьте теги.</p>
+</div>
+{% endif %}
+{% endblock %}

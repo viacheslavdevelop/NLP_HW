@@ -15,3 +15,7 @@ Use synchronous FastAPI handlers around the synchronous SQLite driver.
 ## DEC-004 — Local static assets
 
 Keep frontend assets local; do not depend on CDNs or a Node build.
+
+## DEC-005 — Jinja2 templates and local vanilla JS UI
+
+Replace inline f-string HTML with Jinja2 templates under `app/templates/` and a small local `app/static/app.js`. The templates provide a neutral layout, sidebar tree, tags, admin user forms, and a Markdown preview fed by a sanitized server endpoint. Vanilla JS handles mobile navigation, destructive-action confirmation, and debounced preview. Alternatives were keeping inline HTML (poor maintainability) or adding HTMX/React (new dependency/build, not justified). All assets remain local, so no CDN or build pipeline is required.

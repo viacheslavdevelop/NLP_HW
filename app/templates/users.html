@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — MiniWiki{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Администрирование</p>
+    <h1>Пользователи</h1>
+    <p class="muted">Добавляйте участников и управляйте доступом к вики.</p>
+  </div>
+</div>
+
+{% if notice %}
+<div class="alert alert-success" role="status">{{ notice }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Новый пользователь</h2>
+  </div>
+  <form method="post" action="/users" class="form-grid form-grid-user-create">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="field">
+      <span>Логин</span>
+      <input name="username" value="{{ form.username|default('') }}" required autocomplete="off" placeholder="ivan.petrov">
+      <small class="hint">Латинские буквы, цифры, «.», «-» и «_».</small>
+    </label>
+    <label class="field">
+      <span>Пароль</span>
+      <input type="password" name="password" required minlength="12" autocomplete="new-password" placeholder="Не короче 12 символов">
+    </label>
+    <label class="field">
+      <span>Роль</span>
+      <select name="role">
+        <option value="reader" {% if form.role|default('') == 'reader' %}selected{% endif %}>reader — только public</option>
+        <option value="editor" {% if form.role|default('') == 'editor' %}selected{% endif %}>editor — страницы</option>
+        <option value="admin" {% if form.role|default('') == 'admin' %}selected{% endif %}>admin — полный доступ</option>
+      </select>
+    </label>
+    <div class="form-actions form-actions-inline">
+      <button class="btn btn-primary" type="submit">Добавить пользователя</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Участники</h2>
+    <span class="muted small">{{ users|length }} всего</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Пользователь</th>
+          <th>Роль</th>
+          <th>Статус</th>
+          <th>Новый пароль</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in users %}
+        <tr>
+          <td>
+            <div class="user-cell">
+              <span class="avatar" aria-hidden="true">{{ item.username[0]|upper }}</span>
+              <div>
+                <strong>{{ item.username }}</strong>
+                {% if item.id == user.id %}<span class="muted small"> · вы</span>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            <form method="post" action="/users/{{ item.id }}/role" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <select name="role" class="select-small" {% if item.id == user.id %}disabled{% endif %}>
+                <option value="reader" {% if item.role == 'reader' %}selected{% endif %}>reader</option>
+                <option value="editor" {% if item.role == 'editor' %}selected{% endif %}>editor</option>
+                <option value="admin" {% if item.role == 'admin' %}selected{% endif %}>admin</option>
+              </select>
+              <button class="btn btn-small" type="submit" {% if item.id == user.id %}disabled{% endif %}>ОК</button>
+            </form>
+          </td>
+          <td>
+            <span class="status {{ 'status-active' if item.is_active else 'status-inactive' }}">
+              {{ 'активен' if item.is_active else 'отключён' }}
+            </span>
+            {% if item.id != user.id %}
+            <form method="post" action="/users/{{ item.id }}/active" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn btn-small btn-ghost" type="submit">{{ 'Отключить' if item.is_active else 'Включить' }}</button>
+            </form>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="/users/{{ item.id }}/password" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="password" name="password" minlength="12" required class="input-small" placeholder="12+ символов" autocomplete="new-password">
+              <button class="btn btn-small" type="submit">Сбросить</button>
+            </form>
+          </td>
+          <td>
+            {% if item.id != user.id %}
+            <form method="post" action="/users/{{ item.id }}/delete" class="inline-form" data-confirm="Удалить пользователя «{{ item.username }}»?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn btn-small btn-danger" type="submit">Удалить</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -26,3 +26,16 @@ def test_bootstrap_is_idempotent(client):
     # would re-run bootstrap. Since bootstrap is idempotent, the admin
     # should still exist and be accessible.
     assert user_id_1 is not None
+
+
+def test_bootstrap_reactivates_admin(client):
+    """Bootstrap guarantees that the configured admin can log in again."""
+    from app import db, security
+
+    with db.connect() as connection:
+        connection.execute("UPDATE users SET is_active=0 WHERE username='admin'")
+    security.bootstrap_admin()
+    with db.connect() as connection:
+        row = connection.execute("SELECT role, is_active FROM users WHERE username='admin'").fetchone()
+    assert row["role"] == "admin"
+    assert row["is_active"] == 1

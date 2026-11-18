@@ -36,6 +36,6 @@ def bootstrap_admin():
     with connect() as db:
         existing = db.execute("SELECT id FROM users WHERE username=?", (username,)).fetchone()
         if existing:
-            db.execute("UPDATE users SET role='admin' WHERE id=?", (existing["id"],))
+            db.execute("UPDATE users SET role='admin', is_active=1 WHERE id=?", (existing["id"],))
         else:
             db.execute("INSERT INTO users(username,password_hash,role) VALUES(?,?,'admin')", (username, passwords.hash(password)))

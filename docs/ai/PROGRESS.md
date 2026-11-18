@@ -1,46 +1,62 @@
 # Progress
 
-## Status
-GREEN — all MVP features implemented, tests passing, lint clean.
+## Meta
+- Дата: 2026-11-18
+- Спринт: UI polish + управление пользователями
+- Сессия: нейтральный интерфейс, Jinja2-шаблоны, предпросмотр Markdown, админ-страница пользователей
 
-## Done
-- Created FastAPI application wiring and SQLite schema.
-- Added page CRUD with role checks, CSRF protection, path validation and public-only reader visibility.
-- Added sanitized Markdown rendering, session login, search, tags, tree and ZIP export routes.
-- Added Dockerfile, Compose configuration, environment example, README, API guide and five Project Rules.
-- Initialized Git; `docs/PLAN.md` and `docs/description.md` are ignored.
+## Status
+GREEN — MVP реализован, UI обновлён, все проверки зелёные; Docker и отчёт требуют действий человека.
+
+## Сделано
+- Реализованы FastAPI-приложение и схема SQLite.
+- Добавлены CRUD страниц, роли, CSRF, валидация путей и доступ reader только к `public`.
+- Добавлены безопасный Markdown-рендер, вход по сессии, поиск, теги, дерево и ZIP-экспорт.
+- Добавлены Dockerfile, Compose, `.env.example`, README, API-документация и пять Project Rules.
+- Инициализирован Git; `docs/PLAN.md` и `docs/description.md` игнорируются.
 - **Спринт 1: Тесты** — 53 теста в 10 файлах: health, CRUD, XSS, RBAC, CSRF, поиск, теги, дерево, экспорт, bootstrap, harness.
 - **Спринт 2: Скрипты** — `check_no_secrets.py`, `smoke_test.sh`.
-- **Проверки**: `pytest -q` 53 passed, `ruff check .` clean, `validate_skills.py` pass, `grep_dangerous.py` clean, `check_handoff.py` pass.
+- **Сессия UI**: inline HTML заменён на Jinja2-шаблоны (`base`, `index`, `page_view`, `page_form`, `search`, `tag`, `users`, `login`, `error`).
+- Добавлены нейтральный адаптивный CSS, локальный `app.js`, мобильная навигация и подтверждение опасных действий.
+- Добавлен предпросмотр Markdown через `POST /pages/preview` с очисткой `nh3`; редактор и предпросмотр работают в двух панелях.
+- Добавлена админ-страница `/users`: создание пользователя, смена роли, включение/отключение, сброс пароля и удаление с серверными ограничениями.
+- Добавлены дерево страниц и теги в боковой панели, HTML-страницы тегов, поиск и удаление страниц из интерфейса.
+- Закрыт leak: reader больше не видит теги непубличных страниц (`visible_tags`).
+- HTML-ошибки 403/404/422 и 401-редирект оформлены шаблоном `error.html`.
+- **Проверки**: `pytest -q` 69 passed, `ruff check .` clean, `validate_skills.py` pass, `grep_dangerous.py` clean, `check_no_secrets.py` pass.
 
-## Checks
+## В работе
+- Нет.
+
+## Проверки
 - `python3 -m compileall -q app`: passed.
-- `pytest -q`: 53 passed, 0 failed.
+- `pytest -q`: 69 passed, 0 failed.
 - `ruff check .`: all checks passed.
 - `validate_skills.py`: validated 3 skills.
 - `grep_dangerous.py`: no dangerous patterns found.
+- `check_no_secrets.py`: no secrets detected.
 - `check_handoff.py`: context handoff files present.
 - Docker: not run (requires Docker Desktop/Colima).
 
-## Next
-1. Спринт 4: Отчёт — текст report.md, диаграммы Mermaid, build_report.py.
-2. Студент: скриншоты GigaIDE (18 шт), нормоконтроль, подпись, загрузка.
+## Next (первые 3 задачи)
+1. Спринт 5: отчёт — текст `docs/report/report.md`, диаграммы Mermaid, `build_report.py`.
+2. Студент: скриншоты GigaIDE (18 шт), включая UI, Docker и `/api/docs`.
+3. Студент: нормоконтроль, подпись и загрузка отчёта.
 
-## Blockers
+## Блокеры
 - Docker не установлен локально; финальная проверка `docker compose up --build` — студент.
 - Скриншоты GigaIDE, нормоконтроль, подпись и загрузка — только студент.
 
-## Изменённые файлы
-- `tests/conftest.py` — фикстуры: client, admin_token, editor_token, reader_token
-- `tests/test_health.py` — health check
-- `tests/test_pages.py` — CRUD, unique, 404, 409, path validation
-- `tests/test_markdown_xss.py` — 7 XSS payload-тестов + safe markdown
-- `tests/test_auth_rbac.py` — login, logout, CSRF, 3 роли, reader public-only
-- `tests/test_search_tags_tree.py` — поиск, casefold русский, теги, дерево
-- `tests/test_export.py` — ZIP структура, frontmatter, admin-only, path traversal
-- `tests/test_admin_bootstrap.py` — bootstrap admin
-- `tests/test_api_docs.py` — /api/docs, OpenAPI schema
-- `tests/test_harness.py` — rules/skills валидация
-- `scripts/check_no_secrets.py` — сканирование на секреты
-- `scripts/smoke_test.sh` — Docker smoke test
-- `docs/ai/PROGRESS.md` — обновление статуса
+## Изменённые файлы (текущая сессия)
+- `app/ui.py` — Jinja2-контекст, HTML-маршруты, предпросмотр, админ-управление пользователями.
+- `app/main.py` — HTML/JSON обработчик ошибок, срок cookie 7 дней.
+- `app/auth.py` — удалены дублирующие HTML-маршруты `/login`, оставлен API.
+- `app/discovery.py` — `visible_tags` и фильтрация тегов для reader.
+- `app/templates/*.html` — новый интерфейс.
+- `app/static/style.css` — нейтральная адаптивная тема.
+- `app/static/app.js` — мобильное меню, подтверждения, предпросмотр.
+- `tests/test_ui.py` — 15 тестов UI и управления пользователями.
+- `README.md`, `docs/api.md`, `docs/ai/PROJECT.md`, `DECISIONS.md`, `GOTCHAS.md`.
+
+## Заметка для следующей сессии
+- UI и админ-управление пользователями готовы. Перед отчётом проверить Docker на машине студента и снять скриншоты; новых зависимостей не добавлялось.

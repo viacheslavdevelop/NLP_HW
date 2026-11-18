@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ status_code }} — MiniWiki{% endblock %}
+{% block content %}
+<div class="empty-state error-state">
+  <div class="error-code">{{ status_code }}</div>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="/">На главную</a>
+    {% if status_code == 401 %}
+    <a class="btn" href="/login">Войти</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block guest_content %}
+<div class="empty-state error-state">
+  <div class="error-code">{{ status_code }}</div>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn-primary" href="/login">Войти</a>
+</div>
+{% endblock %}

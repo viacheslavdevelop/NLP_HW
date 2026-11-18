@@ -1,0 +1,41 @@
+{% macro render_tree(nodes, current_path) -%}
+<ul class="tree-list">
+  {% for node in nodes %}
+  <li class="tree-item">
+    {% if node.path %}
+    <a class="tree-link{% if node.path == current_path %} is-active{% endif %}" href="/pages/{{ node.path }}">
+      <span class="tree-dot" aria-hidden="true"></span>
+      <span class="tree-label">{{ node.title }}</span>
+    </a>
+    {% else %}
+    <span class="tree-group">
+      <span class="tree-folder" aria-hidden="true"></span>
+      <span class="tree-label">{{ node.name }}</span>
+    </span>
+    {% endif %}
+    {% if node.children %}
+    {{ render_tree(node.children, current_path) }}
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+
+{% macro render_tags(tags, link=true) -%}
+<div class="tag-cloud">
+  {% for tag in tags %}
+  {% if tag is mapping %}
+    {% set slug = tag.slug %}
+    {% set name = tag.name %}
+  {% else %}
+    {% set slug = tag %}
+    {% set name = tag %}
+  {% endif %}
+  {% if link %}
+  <a class="tag" href="/tags/{{ slug }}">{{ name }}</a>
+  {% else %}
+  <span class="tag">{{ name }}</span>
+  {% endif %}
+  {% endfor %}
+</div>
+{%- endmacro %}

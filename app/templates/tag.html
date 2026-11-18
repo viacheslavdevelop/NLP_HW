@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_tags %}
+{% block title %}Тег {{ tag.name }} — MiniWiki{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Тег</p>
+    <h1>#{{ tag.name }}</h1>
+    <p class="muted">Страниц с этим тегом: {{ pages|length }}.</p>
+  </div>
+  <a class="btn btn-ghost" href="/">Все страницы</a>
+</div>
+
+{% if pages %}
+<div class="page-list">
+  {% for page in pages %}
+  <a class="page-row" href="/pages/{{ page.path }}">
+    <div class="page-row-main">
+      <div class="page-row-title">{{ page.title }}</div>
+      <div class="page-row-path">{{ page.path }}</div>
+    </div>
+    {{ render_tags(page.tags, link=false) }}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <h2>Страниц нет</h2>
+  <p class="muted">Страницы с тегом «{{ tag.name }}» пока отсутствуют.</p>
+</div>
+{% endif %}
+{% endblock %}
