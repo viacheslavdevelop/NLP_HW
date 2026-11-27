@@ -20,7 +20,7 @@ from pathlib import Path
 from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
@@ -31,7 +31,7 @@ PROJECT_ROOT = ROOT.parents[1]
 FONT_SERIF = "Liberation Serif"
 FONT_MONO = "DejaVu Sans"
 FONT_SANS = "Liberation Sans"
-FIG_WIDTH_CM = 16.5
+FIG_WIDTH_CM = 12.5
 MAX_FIG_HEIGHT_CM = 20.0
 BODY_WIDTH_CM = 16.5
 
@@ -91,6 +91,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--sources", default=str(ROOT / "SOURCES.md"))
     parser.add_argument("--out", default=str(ROOT / "build" / "Отчет_MiniWiki.docx"))
     parser.add_argument("--draft", action="store_true", help="разрешить места под отсутствующие скриншоты")
+    parser.add_argument(
+        "--toc-pages",
+        default=None,
+        help="JSON-файл с номерами страниц для статического содержания",
+    )
     return parser.parse_args()
 
 
@@ -224,24 +229,58 @@ def add_page_field(paragraph) -> None:
     run._r.append(fld_end)
 
 
-def add_toc_field(paragraph) -> None:
+def add_field_char(paragraph, kind: str, dirty: bool = False) -> None:
     run = paragraph.add_run()
-    fld_begin = OxmlElement("w:fldChar")
-    fld_begin.set(qn("w:fldCharType"), "begin")
-    instr = OxmlElement("w:instrText")
-    instr.set(qn("xml:space"), "preserve")
-    instr.text = ' TOC \\o "1-3" \\h \\z \\u '
-    fld_sep = OxmlElement("w:fldChar")
-    fld_sep.set(qn("w:fldCharType"), "separate")
-    text = OxmlElement("w:t")
-    text.text = "Содержание обновляется в Word (F9)."
-    fld_end = OxmlElement("w:fldChar")
-    fld_end.set(qn("w:fldCharType"), "end")
-    run._r.append(fld_begin)
-    run._r.append(instr)
-    run._r.append(fld_sep)
-    run._r.append(text)
-    run._r.append(fld_end)
+    el = OxmlElement("w:fldChar")
+    el.set(qn("w:fldCharType"), kind)
+    if dirty:
+        el.set(qn("w:dirty"), "true")
+    run._r.append(el)
+
+
+def add_toc_entries(doc, entries: list[tuple[int, str]], pages: dict[str, int]) -> None:
+    """Создать содержание как результат поля TOC.
+
+    Word воспринимает такие абзацы как обновляемое поле: при F9 он
+    пересоберёт записи, сохранив правильные стили и номера страниц.
+    """
+    if not entries:
+        raise ReportError("в report.md не найдены заголовки для содержания")
+    for idx, (level, title) in enumerate(entries):
+        p = doc.add_paragraph(style=f"TOC{min(level, 3)}")
+        p.paragraph_format.first_line_indent = Cm(0)
+        p.paragraph_format.left_indent = Cm(0 if level == 1 else 0.75)
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        p.paragraph_format.tab_stops.add_tab_stop(
+            Cm(BODY_WIDTH_CM), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS
+        )
+        if idx == 0:
+            add_field_char(p, "begin", dirty=True)
+            instr_run = p.add_run()
+            instr = OxmlElement("w:instrText")
+            instr.set(qn("xml:space"), "preserve")
+            instr.text = ' TOC \\o "1-3" \\h \\z \\u '
+            instr_run._r.append(instr)
+            add_field_char(p, "separate")
+        p.add_run(title)
+        p.add_run("\t")
+        p.add_run(str(pages.get(title, 1)))
+        if idx == len(entries) - 1:
+            add_field_char(p, "end")
+
+
+def collect_toc_entries(text: str) -> list[tuple[int, str]]:
+    entries: list[tuple[int, str]] = []
+    for line in text.splitlines():
+        if line.startswith("# "):
+            title = line[2:].strip()
+            if title in {"РЕФЕРАТ", "СОДЕРЖАНИЕ"}:
+                continue
+            entries.append((1, title))
+        elif line.startswith("## "):
+            entries.append((2, line[3:].strip()))
+    return entries
 
 
 def disable_hyphenation(paragraph) -> None:
@@ -361,6 +400,16 @@ def build_styles(doc) -> None:
 def add_empty(doc, style="Body") -> None:
     p = doc.add_paragraph(style=style)
     p.paragraph_format.first_line_indent = Cm(0)
+
+
+def ensure_empty(doc) -> None:
+    """Добавить пустую строку, если её ещё нет перед заголовком."""
+    if not doc.paragraphs:
+        add_empty(doc)
+        return
+    last = doc.paragraphs[-1]
+    if last.text.strip() or last._p.xpath(".//w:drawing"):
+        add_empty(doc)
 
 
 def resolve_markers(text: str) -> str:
@@ -523,6 +572,9 @@ def add_body_section(doc) -> object:
     section.right_margin = Cm(1.5)
     section.header_distance = Cm(1.25)
     section.footer_distance = Cm(1.25)
+    # Шаблон имеет отдельный колонтитул первой страницы. В основной
+    # секции он не нужен: иначе на странице реферата появляются два номера.
+    section.different_first_page_header_footer = False
     header = section.header
     header.is_linked_to_previous = False
     for p in list(header.paragraphs):
@@ -696,6 +748,10 @@ def build(args: argparse.Namespace) -> None:
     meta = json.loads(Path(args.meta).read_text(encoding="utf-8"))
     sources = parse_sources(Path(args.sources))
     text = read_report(Path(args.source))
+    toc_pages: dict[str, int] = {}
+    if args.toc_pages:
+        raw_pages = json.loads(Path(args.toc_pages).read_text(encoding="utf-8"))
+        toc_pages = {str(k): int(v) for k, v in raw_pages.items()}
 
     figures, tables = collect_numbering(text)
     source_numbers = {s.key: i for i, s in enumerate(sources, start=1)}
@@ -777,7 +833,7 @@ def build(args: argparse.Namespace) -> None:
             continue
         if stripped.startswith("## "):
             title = stripped[3:].strip()
-            add_empty(doc)
+            ensure_empty(doc)
             p = doc.add_paragraph(style="SubsectionHeading")
             add_inline(p, title, base_bold=True)
             set_outline_level(p, 1)
@@ -787,7 +843,7 @@ def build(args: argparse.Namespace) -> None:
             continue
         if stripped.startswith("### "):
             title = stripped[4:].strip()
-            add_empty(doc)
+            ensure_empty(doc)
             p = doc.add_paragraph(style="PointHeading")
             add_inline(p, title)
             set_outline_level(p, 2)
@@ -839,8 +895,7 @@ def build(args: argparse.Namespace) -> None:
             i += 1
             continue
         if stripped == "[[TOC]]":
-            p = doc.add_paragraph(style="Body")
-            add_toc_field(p)
+            add_toc_entries(doc, collect_toc_entries(text), toc_pages)
             i += 1
             continue
         if stripped == "[[PAGEBREAK]]":

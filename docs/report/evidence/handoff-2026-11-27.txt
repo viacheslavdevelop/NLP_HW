@@ -1,0 +1,1 @@
+Context handoff files are present and contain required sections.

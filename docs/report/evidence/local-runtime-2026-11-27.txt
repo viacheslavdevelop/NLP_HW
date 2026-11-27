@@ -1,0 +1,6 @@
+Isolated SQLite + local uvicorn.
+Health 200. Admin created 4 pages and reader.
+Reader private page 404; export 403.
+Admin ZIP export 200; four Markdown entries.
+Six real browser viewport screenshots captured via DevTools.
+No Docker or GigaIDE execution claimed.

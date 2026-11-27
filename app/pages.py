@@ -47,6 +47,15 @@ def create_page(request: Request, path: str = Form(...), title: str = Form(...),
         set_tags(db, cursor.lastrowid, tags)
     return {"path": checked_path(path), "title": title}
 
+@router.get("/{path:path}/tags")
+def get_page_tags(path: str, request: Request):
+    user = require_user(request)
+    with connect() as db:
+        page = db.execute("SELECT id FROM pages WHERE path=?", (checked_path(path),)).fetchone()
+        if page is None or (user["role"] == "reader" and "public" not in get_tags(db, page["id"])):
+            raise HTTPException(404, "Page not found")
+        return {"path": checked_path(path), "tags": get_tags(db, page["id"])}
+
 @router.get("/{path:path}")
 def get_page(path: str, request: Request):
     user = require_user(request)

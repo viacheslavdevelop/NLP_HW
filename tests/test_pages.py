@@ -122,3 +122,39 @@ def test_list_pages(client, admin_token):
     paths = [p["path"] for p in resp.json()]
     assert "list/a" in paths
     assert "list/b" in paths
+
+
+def test_get_page_tags_success(client, admin_token):
+    """GET /api/pages/{path}/tags returns tags for an existing page."""
+    client.post(
+        "/api/pages",
+        data={"path": "tags-test", "title": "Tags Page", "body_md": "body", "tags": "nlp,ml,public"},
+        headers={"X-CSRF-Token": admin_token},
+    )
+    resp = client.get("/api/pages/tags-test/tags")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["path"] == "tags-test"
+    assert "nlp" in data["tags"]
+    assert "ml" in data["tags"]
+    assert "public" in data["tags"]
+
+
+def test_get_page_tags_empty(client, admin_token):
+    """GET /api/pages/{path}/tags returns empty list when page has no tags."""
+    client.post(
+        "/api/pages",
+        data={"path": "no-tags", "title": "No Tags", "body_md": "body", "tags": ""},
+        headers={"X-CSRF-Token": admin_token},
+    )
+    resp = client.get("/api/pages/no-tags/tags")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["path"] == "no-tags"
+    assert data["tags"] == []
+
+
+def test_get_page_tags_not_found(client, admin_token):
+    """GET /api/pages/{path}/tags returns 404 for non-existent page."""
+    resp = client.get("/api/pages/nonexistent/tags")
+    assert resp.status_code == 404

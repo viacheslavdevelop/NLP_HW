@@ -38,6 +38,27 @@ def test_home_renders_layout_for_admin(client):
     assert "/static/app.js" in response.text
 
 
+def test_home_lists_created_page(client):
+    token = _login(client)
+    client.post(
+        "/pages/new",
+        data={
+            "csrf_token": token,
+            "path": "home-test",
+            "title": "Home test page",
+            "tags": "public",
+            "body_md": "visible on home",
+        },
+    )
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Home test page" in response.text
+    assert "home-test" in response.text
+    assert "Пока пусто" not in response.text
+
+
 def test_page_form_has_editor_and_preview(client):
     _login(client)
     response = client.get("/pages/new")

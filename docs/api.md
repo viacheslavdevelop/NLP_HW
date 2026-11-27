@@ -16,6 +16,7 @@ Call `GET /api/auth/csrf`, retain the session cookie, and send its token in `X-C
 | POST / GET | `/api/auth/logout`, `/api/auth/me` | Authenticated |
 | GET / POST | `/api/pages` | Reader+ / Editor+ |
 | GET / PUT / DELETE | `/api/pages/{path}` | Reader+ / Editor+ |
+| GET | `/api/pages/{path}/tags` | Reader+ |
 | GET | `/api/search?q=...` | Reader+ |
 | GET | `/api/tags`, `/api/tags/{slug}/pages` | Reader+ |
 | GET | `/api/tree` | Reader+ |

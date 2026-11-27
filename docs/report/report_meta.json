@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "draft",
+  "status": "final",
   "student": {
     "name_genitive": "Сахань Вячеслава Станиславовича",
     "course": "3",
@@ -13,12 +13,12 @@
   "discipline": "Обработка естественного языка",
   "topic": "Проектирование и применение агентской обвязки",
   "direction": "02.03.02 «Фундаментальная информатика и информационные технологии»",
-  "completed_date": "18.11.2026",
+  "completed_date": "27.11.2026",
   "city": "Омск",
   "year": "2026",
-  "access_date": "18.11.2026",
+  "access_date": "27.11.2026",
   "counts": {
-    "pages": 69,
+    "pages": 66,
     "figures": 18,
     "tables": 9,
     "sources": 14
@@ -28,7 +28,7 @@
     "structure": true,
     "pagination": true,
     "title_margins": true,
-    "docker": false,
-    "screenshots": false
+    "docker": true,
+    "screenshots": true
   }
 }

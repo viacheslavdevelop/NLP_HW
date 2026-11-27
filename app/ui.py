@@ -82,6 +82,8 @@ def _context(request: Request, *, user=None, pages=None, tags=None, **extra):
         "request": request,
         "user": user,
         "csrf_token": _csrf_token(request),
+        "pages": pages,
+        "tags": tags,
         "nav_tree": _build_tree(pages),
         "nav_tags": tags,
         **extra,

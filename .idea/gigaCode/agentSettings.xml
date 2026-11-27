@@ -10,6 +10,24 @@
         <Execute>
           <option name="pattern" value="python3 ruff *" />
         </Execute>
+        <Execute>
+          <option name="pattern" value="ruff check *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python .gigacode/skills/security-review/scripts/grep_dangerous.py app" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python -c &quot;from fastapi.templating import Jinja2Templates; from pathlib import Path; t = Jinja2Templates(directory=str(Path('app/templates'))); print('Jinja2Templates created successfully')&quot;" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="pytest -q 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python .gigacode/skills/session-handoff/scripts/check_handoff.py" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="git diff *" />
+        </Execute>
       </list>
     </option>
   </component>

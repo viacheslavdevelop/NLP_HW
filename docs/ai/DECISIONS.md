@@ -27,3 +27,13 @@ Remove `sqlalchemy` from `requirements.txt`. The implementation uses the standar
 ## DEC-007 — Remove unused pydantic-settings dependency
 
 Remove `pydantic-settings` from `requirements.txt`. The application reads configuration directly from environment variables in `app/main.py` and `app/db.py`; the package was never imported. This keeps the declared stack identical to the installed and used dependencies, following DEC-006.
+
+## DEC-008 — Security review findings (2026-11-27)
+
+A comprehensive security review was performed covering XSS, CSRF, RBAC, SQL injection, path traversal, and secrets management. **No vulnerabilities found.** Key findings:
+- Markdown output is sanitized via `nh3.clean()` with a strict tag allowlist; Jinja2 autoescaping is enabled by default.
+- CSRF protection uses `secrets.compare_digest()` on all state-changing API and form endpoints.
+- RBAC correctly restricts reader to `public` pages only; editors cannot export or manage users.
+- All SQL queries use parameterized placeholders; no f-string SQL detected.
+- Page path validation rejects `.`, `..`, absolute paths, and unsafe characters; export uses `PurePosixPath` with re-validation.
+- One low-priority note: `SECRET_KEY` defaults to `"dev-secret-change-me"` in `SessionMiddleware`; must be overridden via `SECRET_KEY` env var before production deployment.
